@@ -1,0 +1,191 @@
+/* Додайте ці стилі до вашого глобального CSS файлу або використовуйте CSS-in-JS */
+.shape-generator-container {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+}
+
+/* Анімації для кнопок */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+@keypoints shimmer {
+  0% { background-position: -200px 0; }
+  100% { background-position: 200px 0; }
+}
+
+/* Кастомні класи для Tailwind */
+.shape-points-generator {
+  animation: fadeIn 0.6s ease-out;
+}
+
+.shape-card {
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.7));
+}
+
+.shape-button {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.shape-button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  transition: left 0.5s;
+}
+
+.shape-button:hover::before {
+  left: 100%;
+}
+
+.shape-button:active {
+  transform: scale(0.95);
+}
+
+.visualization-svg {
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
+  transition: all 0.3s ease;
+}
+
+.visualization-svg:hover {
+  filter: drop-shadow(0 8px 15px rgba(0, 0, 0, 0.15));
+}
+
+.point-circle {
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.point-circle:hover {
+  r: 0.02;
+  opacity: 1;
+  filter: brightness(1.2);
+}
+
+.slider-track {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #e5e7eb, #d1d5db);
+  outline: none;
+}
+
+.slider-track::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  cursor: pointer;
+  border: 2px solid white;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  transition: all 0.2s ease;
+}
+
+.slider-track::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+.slider-track::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  cursor: pointer;
+  border: 2px solid white;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  transition: all 0.2s ease;
+}
+
+.slider-track::-moz-range-thumb:hover {
+  transform: scale(1.1);
+}
+
+/* Специфічні кольори для слайдерів */
+.slider-yellow::-webkit-slider-track {
+  background: linear-gradient(90deg, #fef3c7, #fcd34d);
+}
+
+.slider-blue::-webkit-slider-track {
+  background: linear-gradient(90deg, #dbeafe, #93c5fd);
+}
+
+.slider-green::-webkit-slider-track {
+  background: linear-gradient(90deg, #dcfce7, #86efac);
+}
+
+/* Адаптивність */
+@media (max-width: 768px) {
+  .shape-grid {
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 0.5rem !important;
+  }
+  
+  .shape-button {
+    padding: 0.5rem 0.25rem !important;
+    font-size: 0.75rem !important;
+  }
+  
+  .stats-grid {
+    grid-template-columns: 1fr !important;
+    gap: 0.75rem !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .shape-grid {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+  
+  .main-grid {
+    grid-template-columns: 1fr !important;
+    gap: 1rem !important;
+  }
+}
+
+/* Loading state */
+.loading-shimmer {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200px 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+/* Focus states для доступності */
+.shape-button:focus-visible,
+.slider-track:focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  .shape-generator-container {
+    background: linear-gradient(135deg, #1e1b4b, #312e81);
+    color: #e5e7eb;
+  }
+  
+  .shape-card {
+    background: linear-gradient(135deg, rgba(30, 30, 40, 0.9), rgba(40, 40, 60, 0.7));
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+  
+  .slider-track {
+    background: linear-gradient(90deg, #374151, #4b5563);
+  }
+}
