@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Download, RefreshCw } from 'lucide-react';
+import { Download, RefreshCw, Settings, Shapes, BarChart3 } from 'lucide-react';
+// import './index.css'
 
 const ShapePointsGenerator = () => {
   const [points, setPoints] = useState([]);
@@ -311,83 +312,117 @@ const ShapePointsGenerator = () => {
   const currentShape = shapes.find(s => s.id === selectedShape);
   
   return (
-    <div className="w-full max-w-6xl mx-auto p-6 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl shadow-lg">
-      <h1 className="text-3xl font-bold text-center mb-2 text-indigo-900">
-        Генератор точок для нейромережі
-      </h1>
-      <p className="text-center text-gray-600 mb-6">Лабораторна робота №8 • Всі варіанти (1-25)</p>
+    <div className="shape-generator-container shape-points-generator w-full max-w-7xl mx-auto p-4 md:p-6 bg-gradient-to-br from-blue-50 via-white to-indigo-50 rounded-2xl shadow-2xl">
+      <div className="text-center mb-8">
+        <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent mb-3">
+          Генератор точок для нейромережі
+        </h1>
+        <p className="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed">
+          Лабораторна робота №8 • Створюйте різноманітні фігури для навчання нейронних мереж
+        </p>
+      </div>
       
       {/* Вибір фігури */}
-      <div className="bg-white p-4 rounded-lg shadow-md mb-6">
-        <h2 className="text-lg font-semibold mb-3 text-gray-800">Оберіть фігуру (варіант)</h2>
-        <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-8 gap-2">
+      <div className="shape-card p-6 rounded-2xl shadow-lg mb-8">
+        <h2 className="text-xl font-bold mb-4 text-gray-800 flex items-center gap-3">
+          <Shapes size={24} className="text-indigo-500" />
+          Оберіть фігуру (варіант)
+        </h2>
+        <div className="shape-grid grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-3 mb-4">
           {shapes.map(shape => (
             <button
               key={shape.id}
               onClick={() => setSelectedShape(shape.id)}
-              className={`px-3 py-2 rounded text-sm font-medium transition-colors ${
+              className={`shape-button px-4 py-3 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 ${
                 selectedShape === shape.id
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  ? 'bg-gradient-to-br from-indigo-500 to-purple-500 text-white shadow-lg'
+                  : 'bg-white text-gray-700 hover:bg-gray-50 shadow-md hover:shadow-lg border border-gray-200'
               }`}
             >
               {shape.id}
             </button>
           ))}
         </div>
-        <div className="mt-3 text-center">
-          <span className="text-lg font-semibold text-indigo-700">
+        <div className="text-center">
+          <span className="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
             Варіант {selectedShape}: {currentShape?.name}
           </span>
         </div>
       </div>
       
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="main-grid grid grid-cols-1 xl:grid-cols-2 gap-8">
         {/* Візуалізація */}
-        <div className="bg-white p-6 rounded-lg shadow-md">
-          <h2 className="text-xl font-semibold mb-4 text-gray-800">Візуалізація</h2>
-          <svg width="100%" height="500" viewBox="-1.2 -1.2 2.4 2.4" className="border-2 border-gray-300 rounded bg-gray-50">
-            <line x1="-1" y1="0" x2="1" y2="0" stroke="#ddd" strokeWidth="0.01" />
-            <line x1="0" y1="-1" x2="0" y2="1" stroke="#ddd" strokeWidth="0.01" />
+        <div className="shape-card p-6 rounded-2xl shadow-lg">
+          <h2 className="text-2xl font-bold mb-6 text-gray-800 flex items-center gap-3">
+            <BarChart3 size={24} className="text-green-500" />
+            Візуалізація точок
+          </h2>
+          <div className="visualization-container bg-gradient-to-br from-gray-50 to-white rounded-xl p-4 border border-gray-200">
+            <svg 
+              width="100%" 
+              height="500" 
+              viewBox="-1.2 -1.2 2.4 2.4" 
+              className="visualization-svg rounded-lg bg-white border-2 border-gray-200"
+            >
+              {/* Сітка */}
+              <defs>
+                <pattern id="grid" width="0.1" height="0.1" patternUnits="userSpaceOnUse">
+                  <path d="M 0.1 0 L 0 0 0 0.1" fill="none" stroke="#e5e7eb" strokeWidth="0.005"/>
+                </pattern>
+              </defs>
+              <rect width="100%" height="100%" fill="url(#grid)" />
+              
+              {/* Осі */}
+              <line x1="-1" y1="0" x2="1" y2="0" stroke="#9ca3af" strokeWidth="0.008" />
+              <line x1="0" y1="-1" x2="0" y2="1" stroke="#9ca3af" strokeWidth="0.008" />
+              
+              {/* Точки */}
+              {points.map((point, idx) => (
+                <circle
+                  key={idx}
+                  cx={point.x}
+                  cy={-point.y}
+                  r="0.015"
+                  fill={point.color}
+                  stroke={point.color === 'yellow' ? '#d97706' : '#1e40af'}
+                  strokeWidth="0.005"
+                  opacity="0.85"
+                  className="point-circle"
+                />
+              ))}
+            </svg>
             
-            {points.map((point, idx) => (
-              <circle
-                key={idx}
-                cx={point.x}
-                cy={-point.y}
-                r="0.015"
-                fill={point.color}
-                stroke={point.color === 'yellow' ? '#d97706' : '#1e40af'}
-                strokeWidth="0.005"
-                opacity="0.8"
-              />
-            ))}
-          </svg>
-          
-          <div className="mt-4 flex justify-between text-sm">
-            <div className="flex items-center gap-2">
-              <div className="w-4 h-4 bg-yellow-400 border-2 border-yellow-600 rounded-full"></div>
-              <span>Жовті: {yellowPoints.length}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-4 h-4 bg-blue-500 border-2 border-blue-700 rounded-full"></div>
-              <span>Сині: {bluePoints.length}</span>
-            </div>
-            <div className="font-semibold">
-              Всього: {points.length}
+            <div className="stats-grid grid grid-cols-2 gap-4 mt-6">
+              <div className="flex items-center justify-center gap-3 p-4 bg-yellow-50 rounded-xl border border-yellow-200">
+                <div className="w-6 h-6 bg-yellow-400 border-2 border-yellow-600 rounded-full shadow-sm"></div>
+                <div>
+                  <div className="font-bold text-yellow-900">{yellowPoints.length}</div>
+                  <div className="text-sm text-yellow-700">Жовті (клас 1)</div>
+                </div>
+              </div>
+              <div className="flex items-center justify-center gap-3 p-4 bg-blue-50 rounded-xl border border-blue-200">
+                <div className="w-6 h-6 bg-blue-500 border-2 border-blue-700 rounded-full shadow-sm"></div>
+                <div>
+                  <div className="font-bold text-blue-900">{bluePoints.length}</div>
+                  <div className="text-sm text-blue-700">Сині (клас 2)</div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
         
-        {/* Налаштування */}
-        <div className="space-y-4">
-          <div className="bg-white p-6 rounded-lg shadow-md">
-            <h2 className="text-xl font-semibold mb-4 text-gray-800">Налаштування</h2>
+        {/* Налаштування та керування */}
+        <div className="space-y-6">
+          <div className="shape-card p-6 rounded-2xl shadow-lg">
+            <h2 className="text-2xl font-bold mb-6 text-gray-800 flex items-center gap-3">
+              <Settings size={24} className="text-blue-500" />
+              Налаштування генерації
+            </h2>
             
-            <div className="space-y-4">
+            <div className="space-y-6">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Кількість точок: {numPoints}
+                <label className="block text-sm font-semibold text-gray-700 mb-3">
+                  🎯 Кількість точок: <span className="text-indigo-600">{numPoints}</span>
                 </label>
                 <input
                   type="range"
@@ -396,17 +431,18 @@ const ShapePointsGenerator = () => {
                   step="100"
                   value={numPoints}
                   onChange={(e) => setNumPoints(parseInt(e.target.value))}
-                  className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                  className="slider-track w-full h-3 rounded-lg cursor-pointer"
                 />
-                <div className="flex justify-between text-xs text-gray-500 mt-1">
+                <div className="flex justify-between text-xs text-gray-500 mt-2">
                   <span>100</span>
+                  <span>1050</span>
                   <span>2000</span>
                 </div>
               </div>
               
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Жовтих точок: {yellowRatio}%
+                <label className="block text-sm font-semibold text-gray-700 mb-3">
+                  🌟 Жовтих точок: <span className="text-yellow-600">{yellowRatio}%</span>
                 </label>
                 <input
                   type="range"
@@ -415,17 +451,18 @@ const ShapePointsGenerator = () => {
                   step="5"
                   value={yellowRatio}
                   onChange={(e) => setYellowRatio(parseInt(e.target.value))}
-                  className="w-full h-2 bg-yellow-300 rounded-lg appearance-none cursor-pointer"
+                  className="slider-track slider-yellow w-full h-3 rounded-lg cursor-pointer"
                 />
-                <div className="flex justify-between text-xs text-gray-500 mt-1">
+                <div className="flex justify-between text-xs text-gray-500 mt-2">
                   <span>30%</span>
+                  <span>60%</span>
                   <span>90%</span>
                 </div>
               </div>
               
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Товщина/деталі: {shapeWidth.toFixed(2)}
+                <label className="block text-sm font-semibold text-gray-700 mb-3">
+                  📏 Товщина/деталі: <span className="text-gray-600">{shapeWidth.toFixed(2)}</span>
                 </label>
                 <input
                   type="range"
@@ -434,17 +471,18 @@ const ShapePointsGenerator = () => {
                   step="0.02"
                   value={shapeWidth}
                   onChange={(e) => setShapeWidth(parseFloat(e.target.value))}
-                  className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                  className="slider-track w-full h-3 rounded-lg cursor-pointer"
                 />
-                <div className="flex justify-between text-xs text-gray-500 mt-1">
+                <div className="flex justify-between text-xs text-gray-500 mt-2">
                   <span>Тонко</span>
+                  <span>Середньо</span>
                   <span>Товсто</span>
                 </div>
               </div>
               
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Розмір фігури: {shapeSize.toFixed(2)}
+                <label className="block text-sm font-semibold text-gray-700 mb-3">
+                  📐 Розмір фігури: <span className="text-gray-600">{shapeSize.toFixed(2)}</span>
                 </label>
                 <input
                   type="range"
@@ -453,17 +491,18 @@ const ShapePointsGenerator = () => {
                   step="0.05"
                   value={shapeSize}
                   onChange={(e) => setShapeSize(parseFloat(e.target.value))}
-                  className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                  className="slider-track w-full h-3 rounded-lg cursor-pointer"
                 />
-                <div className="flex justify-between text-xs text-gray-500 mt-1">
+                <div className="flex justify-between text-xs text-gray-500 mt-2">
                   <span>Малий</span>
+                  <span>Середній</span>
                   <span>Великий</span>
                 </div>
               </div>
               
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Розрідження синіх: {density.toFixed(1)}x
+                <label className="block text-sm font-semibold text-gray-700 mb-3">
+                  💧 Розрідження синіх: <span className="text-blue-600">{density.toFixed(1)}x</span>
                 </label>
                 <input
                   type="range"
@@ -472,17 +511,18 @@ const ShapePointsGenerator = () => {
                   step="0.5"
                   value={density}
                   onChange={(e) => setDensity(parseFloat(e.target.value))}
-                  className="w-full h-2 bg-blue-300 rounded-lg appearance-none cursor-pointer"
+                  className="slider-track slider-blue w-full h-3 rounded-lg cursor-pointer"
                 />
-                <div className="flex justify-between text-xs text-gray-500 mt-1">
+                <div className="flex justify-between text-xs text-gray-500 mt-2">
                   <span>Щільно</span>
+                  <span>Помірно</span>
                   <span>Розріджено</span>
                 </div>
               </div>
               
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Чіткість меж: {borderThickness.toFixed(2)}
+                <label className="block text-sm font-semibold text-gray-700 mb-3">
+                  ✨ Чіткість меж: <span className="text-green-600">{borderThickness.toFixed(2)}</span>
                 </label>
                 <input
                   type="range"
@@ -491,67 +531,79 @@ const ShapePointsGenerator = () => {
                   step="0.01"
                   value={borderThickness}
                   onChange={(e) => setBorderThickness(parseFloat(e.target.value))}
-                  className="w-full h-2 bg-green-300 rounded-lg appearance-none cursor-pointer"
+                  className="slider-track slider-green w-full h-3 rounded-lg cursor-pointer"
                 />
-                <div className="flex justify-between text-xs text-gray-500 mt-1">
+                <div className="flex justify-between text-xs text-gray-500 mt-2">
                   <span>Дуже чітко</span>
+                  <span>Помірно</span>
                   <span>М'яко</span>
                 </div>
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="text-xs text-gray-500 mt-2 italic">
                   ⚠️ Менше значення = чіткіші межі, але довше генерація
                 </p>
               </div>
               
               <button
                 onClick={regenerate}
-                className="w-full flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-3 px-4 rounded-lg transition-colors"
+                className="w-full flex items-center justify-center gap-3 bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 text-white font-bold py-4 px-6 rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 shape-button"
               >
-                <RefreshCw size={18} />
+                <RefreshCw size={20} />
                 Перегенерувати точки
               </button>
             </div>
           </div>
           
           {/* Завантаження */}
-          <div className="bg-white p-6 rounded-lg shadow-md">
-            <h2 className="text-xl font-semibold mb-4 text-gray-800">Завантаження</h2>
+          <div className="shape-card p-6 rounded-2xl shadow-lg">
+            <h2 className="text-2xl font-bold mb-6 text-gray-800 flex items-center gap-3">
+              <Download size={24} className="text-green-500" />
+              Завантаження даних
+            </h2>
             
-            <div className="space-y-3">
+            <div className="space-y-4">
               <button
                 onClick={downloadPointsFile}
-                className="w-full flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white font-medium py-3 px-4 rounded-lg transition-colors"
+                className="w-full flex items-center justify-center gap-3 bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white font-bold py-4 px-6 rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 shape-button"
               >
-                <Download size={18} />
+                <Download size={20} />
                 Завантажити {selectedShape}.points
               </button>
               
               <button
                 onClick={downloadCSV}
-                className="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-lg transition-colors"
+                className="w-full flex items-center justify-center gap-3 bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white font-bold py-4 px-6 rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 shape-button"
               >
-                <Download size={18} />
+                <Download size={20} />
                 Завантажити CSV
               </button>
             </div>
           </div>
           
           {/* Статистика */}
-          <div className="bg-white p-6 rounded-lg shadow-md">
-            <h2 className="text-xl font-semibold mb-4 text-gray-800">Статистика</h2>
-            <div className="grid grid-cols-2 gap-4 text-sm">
-              <div className="bg-yellow-50 p-3 rounded border border-yellow-200">
-                <div className="font-medium text-yellow-900">Жовті (клас 1)</div>
-                <div className="text-2xl font-bold text-yellow-700">{yellowPoints.length}</div>
-                <div className="text-xs text-yellow-600">
-                  {((yellowPoints.length / points.length) * 100).toFixed(1)}%
+          <div className="shape-card p-6 rounded-2xl shadow-lg">
+            <h2 className="text-2xl font-bold mb-6 text-gray-800 flex items-center gap-3">
+              <BarChart3 size={24} className="text-purple-500" />
+              Статистика даних
+            </h2>
+            <div className="stats-grid grid grid-cols-2 gap-4">
+              <div className="bg-gradient-to-br from-yellow-50 to-amber-50 p-4 rounded-xl border border-yellow-200 shadow-sm">
+                <div className="font-bold text-yellow-900 text-lg">Жовті (клас 1)</div>
+                <div className="text-3xl font-bold text-yellow-700 mt-2">{yellowPoints.length}</div>
+                <div className="text-sm text-yellow-600 font-medium mt-1">
+                  {points.length > 0 ? ((yellowPoints.length / points.length) * 100).toFixed(1) : 0}%
                 </div>
               </div>
-              <div className="bg-blue-50 p-3 rounded border border-blue-200">
-                <div className="font-medium text-blue-900">Сині (клас 2)</div>
-                <div className="text-2xl font-bold text-blue-700">{bluePoints.length}</div>
-                <div className="text-xs text-blue-600">
-                  {((bluePoints.length / points.length) * 100).toFixed(1)}%
+              <div className="bg-gradient-to-br from-blue-50 to-sky-50 p-4 rounded-xl border border-blue-200 shadow-sm">
+                <div className="font-bold text-blue-900 text-lg">Сині (клас 2)</div>
+                <div className="text-3xl font-bold text-blue-700 mt-2">{bluePoints.length}</div>
+                <div className="text-sm text-blue-600 font-medium mt-1">
+                  {points.length > 0 ? ((bluePoints.length / points.length) * 100).toFixed(1) : 0}%
                 </div>
+              </div>
+            </div>
+            <div className="mt-4 p-3 bg-gradient-to-r from-gray-50 to-slate-100 rounded-lg border border-gray-200">
+              <div className="text-center font-semibold text-gray-800">
+                Всього точок: <span className="text-indigo-600 text-xl">{points.length}</span>
               </div>
             </div>
           </div>
