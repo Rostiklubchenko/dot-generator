@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { Download, RefreshCw, Settings, Shapes, BarChart3 } from 'lucide-react';
-// import './index.css'
 
 const ShapePointsGenerator = () => {
   const [points, setPoints] = useState([]);
@@ -462,7 +461,7 @@ const ShapePointsGenerator = () => {
               
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-3">
-                  📐 Розмір фігури: <span className="text-gray-600">{shapeSize.toFixed(2)}</span>
+                  Розмір фігури: <span className="text-gray-600">{shapeSize.toFixed(2)}</span>
                 </label>
                 <input
                   type="range"
@@ -479,7 +478,7 @@ const ShapePointsGenerator = () => {
               
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-3">
-                  💧 Розрідження синіх: <span className="text-blue-600">{density.toFixed(1)}x</span>
+                   Розрідження синіх: <span className="text-blue-600">{density.toFixed(1)}x</span>
                 </label>
                 <input
                   type="range"
@@ -496,7 +495,7 @@ const ShapePointsGenerator = () => {
               
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-3">
-                  ✨ Чіткість меж: <span className="text-green-600">{borderThickness.toFixed(2)}</span>
+                  Чіткість меж: <span className="text-green-600">{borderThickness.toFixed(2)}</span>
                 </label>
                 <input
                   type="range"
