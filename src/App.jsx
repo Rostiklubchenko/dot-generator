@@ -312,23 +312,12 @@ const ShapePointsGenerator = () => {
   const currentShape = shapes.find(s => s.id === selectedShape);
   
   return (
-    <div className="shape-generator-container shape-points-generator w-full max-w-7xl mx-auto p-4 md:p-6 bg-gradient-to-br from-blue-50 via-white to-indigo-50 rounded-2xl shadow-2xl">
-      <div className="text-center mb-8">
-        <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent mb-3">
-          Генератор точок для нейромережі
-        </h1>
-        <p className="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed">
-          Лабораторна робота №8 • Створюйте різноманітні фігури для навчання нейронних мереж
-        </p>
-      </div>
+    <div className="w-full max-w-6xl mx-auto p-6 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl shadow-lg">
       
       {/* Вибір фігури */}
-      <div className="shape-card p-6 rounded-2xl shadow-lg mb-8">
-        <h2 className="text-xl font-bold mb-4 text-gray-800 flex items-center gap-3">
-          <Shapes size={24} className="text-indigo-500" />
-          Оберіть фігуру (варіант)
-        </h2>
-        <div className="shape-grid grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-3 mb-4">
+      <div className="bg-white p-4 rounded-lg shadow-md mb-6">
+        <h2 className="text-lg font-semibold mb-3 text-gray-800">Оберіть фігуру</h2>
+        <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-8 gap-2">
           {shapes.map(shape => (
             <button
               key={shape.id}
@@ -421,8 +410,8 @@ const ShapePointsGenerator = () => {
             
             <div className="space-y-6">
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-3">
-                  🎯 Кількість точок: <span className="text-indigo-600">{numPoints}</span>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Кількість точок: {numPoints}
                 </label>
                 <input
                   type="range"
@@ -433,16 +422,13 @@ const ShapePointsGenerator = () => {
                   onChange={(e) => setNumPoints(parseInt(e.target.value))}
                   className="slider-track w-full h-3 rounded-lg cursor-pointer"
                 />
-                <div className="flex justify-between text-xs text-gray-500 mt-2">
-                  <span>100</span>
-                  <span>1050</span>
-                  <span>2000</span>
+                <div className="flex justify-between text-xs text-gray-500 mt-1">
                 </div>
               </div>
               
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-3">
-                  🌟 Жовтих точок: <span className="text-yellow-600">{yellowRatio}%</span>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Жовтих точок: {yellowRatio}%
                 </label>
                 <input
                   type="range"
@@ -453,16 +439,13 @@ const ShapePointsGenerator = () => {
                   onChange={(e) => setYellowRatio(parseInt(e.target.value))}
                   className="slider-track slider-yellow w-full h-3 rounded-lg cursor-pointer"
                 />
-                <div className="flex justify-between text-xs text-gray-500 mt-2">
-                  <span>30%</span>
-                  <span>60%</span>
-                  <span>90%</span>
+                <div className="flex justify-between text-xs text-gray-500 mt-1">
                 </div>
               </div>
               
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-3">
-                  📏 Товщина/деталі: <span className="text-gray-600">{shapeWidth.toFixed(2)}</span>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Товщина/деталі: {shapeWidth.toFixed(2)}
                 </label>
                 <input
                   type="range"
@@ -473,10 +456,7 @@ const ShapePointsGenerator = () => {
                   onChange={(e) => setShapeWidth(parseFloat(e.target.value))}
                   className="slider-track w-full h-3 rounded-lg cursor-pointer"
                 />
-                <div className="flex justify-between text-xs text-gray-500 mt-2">
-                  <span>Тонко</span>
-                  <span>Середньо</span>
-                  <span>Товсто</span>
+                <div className="flex justify-between text-xs text-gray-500 mt-1">
                 </div>
               </div>
               
@@ -493,10 +473,7 @@ const ShapePointsGenerator = () => {
                   onChange={(e) => setShapeSize(parseFloat(e.target.value))}
                   className="slider-track w-full h-3 rounded-lg cursor-pointer"
                 />
-                <div className="flex justify-between text-xs text-gray-500 mt-2">
-                  <span>Малий</span>
-                  <span>Середній</span>
-                  <span>Великий</span>
+                <div className="flex justify-between text-xs text-gray-500 mt-1">
                 </div>
               </div>
               
@@ -513,10 +490,7 @@ const ShapePointsGenerator = () => {
                   onChange={(e) => setDensity(parseFloat(e.target.value))}
                   className="slider-track slider-blue w-full h-3 rounded-lg cursor-pointer"
                 />
-                <div className="flex justify-between text-xs text-gray-500 mt-2">
-                  <span>Щільно</span>
-                  <span>Помірно</span>
-                  <span>Розріджено</span>
+                <div className="flex justify-between text-xs text-gray-500 mt-1">
                 </div>
               </div>
               
@@ -533,13 +507,10 @@ const ShapePointsGenerator = () => {
                   onChange={(e) => setBorderThickness(parseFloat(e.target.value))}
                   className="slider-track slider-green w-full h-3 rounded-lg cursor-pointer"
                 />
-                <div className="flex justify-between text-xs text-gray-500 mt-2">
-                  <span>Дуже чітко</span>
-                  <span>Помірно</span>
-                  <span>М'яко</span>
+                <div className="flex justify-between text-xs text-gray-500 mt-1">
                 </div>
-                <p className="text-xs text-gray-500 mt-2 italic">
-                  ⚠️ Менше значення = чіткіші межі, але довше генерація
+                <p className="text-xs text-gray-500 mt-1">
+                  Менше значення = чіткіші межі, але довше генерація
                 </p>
               </div>
               
