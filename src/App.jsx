@@ -12,6 +12,8 @@ const ShapePointsGenerator = () => {
   const [borderThickness, setBorderThickness] = useState(0.05);
   const [textInput, setTextInput] = useState('HELLO');
   const [textCanvas, setTextCanvas] = useState(null);
+  const [imageCanvas, setImageCanvas] = useState(null);
+  const [uploadedImage, setUploadedImage] = useState(null);
   
   const shapes = [
     { id: 1, name: "Коло" },
@@ -40,10 +42,10 @@ const ShapePointsGenerator = () => {
     { id: 23, name: "Сокира" },
     { id: 24, name: "Ромб" },
     { id: 25, name: "Змія" },
-    { id: 27, name: "Текст" }
+    { id: 27, name: "Текст" },
+    { id: 28, name: "Зображення" }
   ];
   
-  // Створення canvas для тексту
   useEffect(() => {
     if (selectedShape === 27 && textInput) {
       const canvas = document.createElement('canvas');
@@ -66,16 +68,45 @@ const ShapePointsGenerator = () => {
     }
   }, [selectedShape, textInput]);
   
+  const handleImageUpload = (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          const canvasSize = 400;
+          canvas.width = canvasSize;
+          canvas.height = canvasSize;
+          
+          ctx.fillStyle = 'white';
+          ctx.fillRect(0, 0, canvasSize, canvasSize);
+          
+          const scale = Math.min(canvasSize / img.width, canvasSize / img.height) * 0.9;
+          const x = (canvasSize - img.width * scale) / 2;
+          const y = (canvasSize - img.height * scale) / 2;
+          
+          ctx.drawImage(img, x, y, img.width * scale, img.height * scale);
+          
+          setImageCanvas(canvas);
+          setUploadedImage(e.target.result);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+  
   const isPointInShape = (x, y, shapeId, width, size) => {
     const w = width;
     const s = size;
     
-    // Для тексту використовуємо збережений canvas
-    if (shapeId === 27 && textCanvas) {
-      const canvasSize = textCanvas.width;
-      const ctx = textCanvas.getContext('2d');
+    if (shapeId === 28 && imageCanvas) {
+      const canvasSize = imageCanvas.width;
+      const ctx = imageCanvas.getContext('2d');
       
-      // Конвертуємо координати з [-1, 1] в [0, canvasSize]
       const pixelX = Math.floor((x + 1) / 2 * canvasSize);
       const pixelY = Math.floor((-y + 1) / 2 * canvasSize);
       
@@ -84,32 +115,48 @@ const ShapePointsGenerator = () => {
       }
       
       const imageData = ctx.getImageData(pixelX, pixelY, 1, 1);
-      return imageData.data[0] < 128; // Чорний колір = всередині тексту
+      const brightness = (imageData.data[0] + imageData.data[1] + imageData.data[2]) / 3;
+      return brightness < 128;
+    }
+    
+    if (shapeId === 27 && textCanvas) {
+      const canvasSize = textCanvas.width;
+      const ctx = textCanvas.getContext('2d');
+      
+      const pixelX = Math.floor((x + 1) / 2 * canvasSize);
+      const pixelY = Math.floor((-y + 1) / 2 * canvasSize);
+      
+      if (pixelX < 0 || pixelX >= canvasSize || pixelY < 0 || pixelY >= canvasSize) {
+        return false;
+      }
+      
+      const imageData = ctx.getImageData(pixelX, pixelY, 1, 1);
+      return imageData.data[0] < 128;
     }
     
     switch(shapeId) {
-      case 1: // Коло
+      case 1:
         return Math.sqrt(x*x + y*y) < s;
       
-      case 2: // Квадрат
+      case 2:
         return Math.abs(x) < s && Math.abs(y) < s;
       
-      case 3: // Еліпс
+      case 3:
         return (x*x)/(s*s*1.5) + (y*y)/(s*s*0.8) < 1;
       
-      case 4: // Прямокутник
+      case 4: 
         return Math.abs(x) < s*1.3 && Math.abs(y) < s*0.6;
       
-      case 5: // Трикутник
+      case 5: 
         return y > -s && y < s*0.5 && Math.abs(x) < (s - y/2);
       
-      case 6: // Шестикутник
+      case 6: 
         const angle = Math.atan2(y, x);
         const dist = Math.sqrt(x*x + y*y);
         const hexRadius = s / Math.cos(((angle * 180/Math.PI) % 60 - 30) * Math.PI/180);
         return dist < Math.abs(hexRadius);
       
-      case 7: // Зірка (5-кутна)
+      case 7: 
         const starAngle = Math.atan2(y, x) + Math.PI/2;
         const starDist = Math.sqrt(x*x + y*y);
         const starSector = Math.floor((starAngle + Math.PI) / (2*Math.PI/5));
@@ -120,23 +167,23 @@ const ShapePointsGenerator = () => {
           (0.5 + 0.5 * Math.cos(sectorAngle * 5));
         return starDist < currentRadius;
       
-      case 8: // Серце
+      case 8:
         const t = Math.atan2(y, x);
         const heartR = s * (1 - Math.sin(t));
         const heartDist = Math.sqrt(x*x + y*y);
         return heartDist < heartR && y < s*0.3;
       
-      case 9: // Хрест +
+      case 9:
         const inVertical = Math.abs(x) < w && Math.abs(y) < s;
         const inHorizontal = Math.abs(x) < s && Math.abs(y) < w;
         return inVertical || inHorizontal;
       
-      case 26: // Хрест ×
+      case 26: 
         const diagLine1 = Math.abs(x - y) < w*2 && Math.abs(x) < s && Math.abs(y) < s;
         const diagLine2 = Math.abs(x + y) < w*2 && Math.abs(x) < s && Math.abs(y) < s;
         return diagLine1 || diagLine2;
       
-      case 10: // Інь-Янь
+      case 10:
         const yinYangDist = Math.sqrt(x*x + y*y);
         if (yinYangDist > s) return false;
         if (x > 0) {
@@ -146,40 +193,40 @@ const ShapePointsGenerator = () => {
         }
         return true;
       
-      case 11: // Сніговик
+      case 11:
         const bottom = Math.sqrt(x*x + (y+s*0.5)*(y+s*0.5)) < s*0.4;
         const middle = Math.sqrt(x*x + y*y) < s*0.3;
         const top = Math.sqrt(x*x + (y-s*0.4)*(y-s*0.4)) < s*0.2;
         return bottom || middle || top;
       
-      case 12: // Смайл
+      case 12:
         const face = Math.sqrt(x*x + y*y) < s;
         const leftEye = Math.sqrt((x+s*0.3)*(x+s*0.3) + (y-s*0.2)*(y-s*0.2)) < s*0.1;
         const rightEye = Math.sqrt((x-s*0.3)*(x-s*0.3) + (y-s*0.2)*(y-s*0.2)) < s*0.1;
         return face && !leftEye && !rightEye;
       
-      case 13: // Напівмісяць
+      case 13:
         const outerMoon = Math.sqrt(x*x + y*y) < s;
         const innerMoon = Math.sqrt((x-s*0.3)*(x-s*0.3) + y*y) < s*0.7;
         return outerMoon && !innerMoon;
       
-      case 14: // Морська хвиля
+      case 14: 
         const waveY = Math.sin(x * 3) * s * 0.3;
         return Math.abs(y - waveY) < w*2 && Math.abs(x) < s;
       
-      case 15: // Спіраль
+      case 15: 
         const spiralAngle = Math.atan2(y, x);
         const spiralDist = Math.sqrt(x*x + y*y);
         const spiralR = (spiralAngle + Math.PI) / (2*Math.PI) * s;
         return Math.abs(spiralDist - spiralR) < w*3;
       
-      case 16: // Нескінченість
+      case 16: 
         const infAngle = Math.atan2(y, x);
         const infDist = Math.sqrt(x*x + y*y);
         const infR = s * Math.abs(Math.cos(infAngle));
         return Math.abs(infDist - infR*0.5) < w*2 && Math.abs(y) < s*0.4;
       
-      case 17: // Силует людини
+      case 17: 
         const head = Math.sqrt(x*x + (y-s*0.6)*(y-s*0.6)) < s*0.15;
         const body = Math.abs(x) < w && y > 0 && y < s*0.5;
         const leftArm = Math.abs(x+s*0.3-y*0.3) < w && y > s*0.2 && y < s*0.4;
@@ -188,40 +235,40 @@ const ShapePointsGenerator = () => {
         const rightLeg = Math.abs(x-w*2+y*0.5) < w && y > -s*0.5 && y < 0;
         return head || body || leftArm || rightArm || leftLeg || rightLeg;
       
-      case 18: // Дошка для серфінгу
+      case 18: 
         const surfTop = y > -s && y < s*0.8;
         const surfWidth = s*0.2 * (1 - Math.abs(y/s));
         return surfTop && Math.abs(x) < surfWidth;
       
-      case 19: // Трапеція
+      case 19: 
         const trapTop = y > 0 && y < s;
         const trapWidth = s*0.5 + (s - y) * 0.3;
         return trapTop && Math.abs(x) < trapWidth && y > -s*0.3;
       
-      case 20: // Дерево
+      case 20: 
         const trunk = Math.abs(x) < w*2 && y > -s*0.5 && y < 0;
         const crown = Math.sqrt(x*x + (y-s*0.3)*(y-s*0.3)) < s*0.5;
         return trunk || crown;
       
-      case 21: // Жук
+      case 21: 
         const bugBody = Math.sqrt(x*x + y*y) < s*0.4;
         const bugHead = Math.sqrt(x*x + (y-s*0.4)*(y-s*0.4)) < s*0.2;
         return bugBody || bugHead;
       
-      case 22: // Шахматна дошка
+      case 22: 
         const cellX = Math.floor((x + s) / (s/4));
         const cellY = Math.floor((y + s) / (s/4));
         return Math.abs(x) < s && Math.abs(y) < s && (cellX + cellY) % 2 === 0;
       
-      case 23: // Сокира
+      case 23: 
         const axeHandle = Math.abs(x) < w && y > -s && y < s*0.3;
         const axeBlade = Math.abs(x) < s*0.4 && y > s*0.3 && y < s*0.6;
         return axeHandle || axeBlade;
       
-      case 24: // Ромб
+      case 24: 
         return Math.abs(x) + Math.abs(y) < s;
       
-      case 25: // Змія
+      case 25: 
         const snakeAngle = Math.atan2(y, x) * 2;
         const snakeDist = Math.sqrt(x*x + y*y);
         const snakeR = s * (0.5 + 0.3 * Math.sin(snakeAngle * 3));
@@ -237,7 +284,6 @@ const ShapePointsGenerator = () => {
     const yellowCount = Math.floor(n * yellowPercent / 100);
     const blueCount = n - yellowCount;
     
-    // Генерація жовтих точок (всередині фігури) - подалі від межі
     let yellowAdded = 0;
     let attempts = 0;
     while (yellowAdded < yellowCount && attempts < yellowCount * 20) {
@@ -245,7 +291,6 @@ const ShapePointsGenerator = () => {
       const y = (Math.random() * 2 - 1) * 0.9;
       
       if (isPointInShape(x, y, shapeId, width, size)) {
-        // Перевірка чи точка не на межі (для чіткості)
         let onBorder = false;
         for (let dx = -borderThick; dx <= borderThick; dx += borderThick/2) {
           for (let dy = -borderThick; dy <= borderThick; dy += borderThick/2) {
@@ -266,7 +311,6 @@ const ShapePointsGenerator = () => {
       attempts++;
     }
     
-    // Генерація синіх точок (ззовні фігури) - подалі від межі
     let blueAdded = 0;
     attempts = 0;
     while (blueAdded < blueCount && attempts < blueCount * 20) {
@@ -274,7 +318,6 @@ const ShapePointsGenerator = () => {
       const y = (Math.random() * 2 - 1) * 0.9;
       
       if (!isPointInShape(x, y, shapeId, width, size)) {
-        // Перевірка чи точка не на межі
         let onBorder = false;
         for (let dx = -borderThick; dx <= borderThick; dx += borderThick/2) {
           for (let dy = -borderThick; dy <= borderThick; dy += borderThick/2) {
@@ -361,8 +404,6 @@ const ShapePointsGenerator = () => {
   
   return (
     <div className="w-full max-w-6xl mx-auto p-6 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl shadow-lg">
-      
-      {/* Вибір фігури */}
       <div className="bg-white p-4 rounded-lg shadow-md mb-6">
         <h2 className="text-lg font-semibold mb-3 text-gray-800">Оберіть фігуру</h2>
         <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-8 gap-2">
@@ -385,8 +426,6 @@ const ShapePointsGenerator = () => {
             Варіант {selectedShape}: {currentShape?.name}
           </span>
         </div>
-        
-        {/* Поле вводу тексту */}
         {selectedShape === 27 && (
           <div className="mt-4">
             <label className="block text-sm font-semibold text-gray-700 mb-2">
@@ -405,10 +444,30 @@ const ShapePointsGenerator = () => {
             </p>
           </div>
         )}
+        {selectedShape === 28 && (
+          <div className="mt-4">
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Завантажте чорно-біле зображення:
+            </label>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handleImageUpload}
+              className="w-full px-4 py-3 rounded-xl border-2 border-indigo-300 focus:border-indigo-500 focus:outline-none text-sm"
+            />
+            <p className="text-xs text-gray-500 mt-1 text-center">
+              Чорні області = жовті точки, білі = сині точки
+            </p>
+            {uploadedImage && (
+              <div className="mt-3 flex justify-center">
+                <img src={uploadedImage} alt="Завантажене" className="max-h-32 rounded-lg border-2 border-gray-300" />
+              </div>
+            )}
+          </div>
+        )}
       </div>
       
       <div className="main-grid grid grid-cols-1 xl:grid-cols-2 gap-8">
-        {/* Візуалізація */}
         <div className="shape-card p-6 rounded-2xl shadow-lg">
           <h2 className="text-2xl font-bold mb-6 text-gray-800 flex items-center gap-3">
             <BarChart3 size={24} className="text-green-500" />
@@ -421,20 +480,15 @@ const ShapePointsGenerator = () => {
               viewBox="-1.2 -1.2 2.4 2.4" 
               className="visualization-svg rounded-lg bg-white border-2 border-gray-200"
             >
-              {/* Сітка */}
               <defs>
                 <pattern id="grid" width="0.1" height="0.1" patternUnits="userSpaceOnUse">
                   <path d="M 0.1 0 L 0 0 0 0.1" fill="none" stroke="#e5e7eb" strokeWidth="0.005"/>
                 </pattern>
               </defs>
               <rect width="100%" height="100%" fill="url(#grid)" />
-              
-              {/* Осі */}
               <line x1="-1" y1="0" x2="1" y2="0" stroke="#9ca3af" strokeWidth="0.008" />
               <line x1="0" y1="-1" x2="0" y2="1" stroke="#9ca3af" strokeWidth="0.008" />
-              
-              {/* Точки */}
-              {points.map((point, idx) => (
+                {points.map((point, idx) => (
                 <circle
                   key={idx}
                   cx={point.x}
@@ -467,8 +521,6 @@ const ShapePointsGenerator = () => {
             </div>
           </div>
         </div>
-        
-        {/* Налаштування та керування */}
         <div className="space-y-6">
           <div className="shape-card p-6 rounded-2xl shadow-lg">
             <h2 className="text-2xl font-bold mb-6 text-gray-800 flex items-center gap-3">
@@ -568,7 +620,7 @@ const ShapePointsGenerator = () => {
                 </label>
                 <input
                   type="range"
-                  min="0.00001"
+                  min="0.000001"
                   max="0.15"
                   step="0.01"
                   value={borderThickness}
@@ -591,8 +643,6 @@ const ShapePointsGenerator = () => {
               </button>
             </div>
           </div>
-          
-          {/* Завантаження */}
           <div className="shape-card p-6 rounded-2xl shadow-lg">
             <h2 className="text-2xl font-bold mb-6 text-gray-800 flex items-center gap-3">
               <Download size={24} className="text-green-500" />
@@ -617,8 +667,6 @@ const ShapePointsGenerator = () => {
               </button>
             </div>
           </div>
-          
-          {/* Статистика */}
           <div className="shape-card p-6 rounded-2xl shadow-lg">
             <h2 className="text-2xl font-bold mb-6 text-gray-800 flex items-center gap-3">
               <BarChart3 size={24} className="text-purple-500" />
