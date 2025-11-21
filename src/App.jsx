@@ -10,6 +10,8 @@ const ShapePointsGenerator = () => {
   const [yellowRatio, setYellowRatio] = useState(70);
   const [density, setDensity] = useState(2.5);
   const [borderThickness, setBorderThickness] = useState(0.05);
+  const [textInput, setTextInput] = useState('HELLO');
+  const [textCanvas, setTextCanvas] = useState(null);
   
   const shapes = [
     { id: 1, name: "Коло" },
@@ -20,7 +22,8 @@ const ShapePointsGenerator = () => {
     { id: 6, name: "Шестикутник" },
     { id: 7, name: "Зірка" },
     { id: 8, name: "Серце" },
-    { id: 9, name: "Хрест" },
+    { id: 9, name: "Хрест +" },
+    { id: 26, name: "Хрест ×" },
     { id: 10, name: "Інь-Янь" },
     { id: 11, name: "Сніговик" },
     { id: 12, name: "Смайл" },
@@ -36,12 +39,53 @@ const ShapePointsGenerator = () => {
     { id: 22, name: "Шахматна дошка" },
     { id: 23, name: "Сокира" },
     { id: 24, name: "Ромб" },
-    { id: 25, name: "Змія" }
+    { id: 25, name: "Змія" },
+    { id: 27, name: "Текст" }
   ];
+  
+  // Створення canvas для тексту
+  useEffect(() => {
+    if (selectedShape === 27 && textInput) {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const canvasSize = 400;
+      canvas.width = canvasSize;
+      canvas.height = canvasSize;
+      
+      ctx.fillStyle = 'white';
+      ctx.fillRect(0, 0, canvasSize, canvasSize);
+      
+      ctx.fillStyle = 'black';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const fontSize = Math.min(canvasSize / textInput.length * 1.5, canvasSize * 0.5);
+      ctx.font = `bold ${fontSize}px Arial`;
+      ctx.fillText(textInput.toUpperCase(), canvasSize/2, canvasSize/2);
+      
+      setTextCanvas(canvas);
+    }
+  }, [selectedShape, textInput]);
   
   const isPointInShape = (x, y, shapeId, width, size) => {
     const w = width;
     const s = size;
+    
+    // Для тексту використовуємо збережений canvas
+    if (shapeId === 27 && textCanvas) {
+      const canvasSize = textCanvas.width;
+      const ctx = textCanvas.getContext('2d');
+      
+      // Конвертуємо координати з [-1, 1] в [0, canvasSize]
+      const pixelX = Math.floor((x + 1) / 2 * canvasSize);
+      const pixelY = Math.floor((-y + 1) / 2 * canvasSize);
+      
+      if (pixelX < 0 || pixelX >= canvasSize || pixelY < 0 || pixelY >= canvasSize) {
+        return false;
+      }
+      
+      const imageData = ctx.getImageData(pixelX, pixelY, 1, 1);
+      return imageData.data[0] < 128; // Чорний колір = всередині тексту
+    }
     
     switch(shapeId) {
       case 1: // Коло
@@ -82,10 +126,15 @@ const ShapePointsGenerator = () => {
         const heartDist = Math.sqrt(x*x + y*y);
         return heartDist < heartR && y < s*0.3;
       
-      case 9: // Хрест
+      case 9: // Хрест +
         const inVertical = Math.abs(x) < w && Math.abs(y) < s;
         const inHorizontal = Math.abs(x) < s && Math.abs(y) < w;
         return inVertical || inHorizontal;
+      
+      case 26: // Хрест ×
+        const diagLine1 = Math.abs(x - y) < w*2 && Math.abs(x) < s && Math.abs(y) < s;
+        const diagLine2 = Math.abs(x + y) < w*2 && Math.abs(x) < s && Math.abs(y) < s;
+        return diagLine1 || diagLine2;
       
       case 10: // Інь-Янь
         const yinYangDist = Math.sqrt(x*x + y*y);
@@ -336,6 +385,26 @@ const ShapePointsGenerator = () => {
             Варіант {selectedShape}: {currentShape?.name}
           </span>
         </div>
+        
+        {/* Поле вводу тексту */}
+        {selectedShape === 27 && (
+          <div className="mt-4">
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Введіть текст (латиниця або кирилиця):
+            </label>
+            <input
+              type="text"
+              value={textInput}
+              onChange={(e) => setTextInput(e.target.value)}
+              placeholder="Наприклад: HELLO або ПРИВІТ"
+              maxLength={15}
+              className="w-full px-4 py-3 rounded-xl border-2 border-indigo-300 focus:border-indigo-500 focus:outline-none text-center text-xl font-bold uppercase"
+            />
+            <p className="text-xs text-gray-500 mt-1 text-center">
+              Максимум 15 символів
+            </p>
+          </div>
+        )}
       </div>
       
       <div className="main-grid grid grid-cols-1 xl:grid-cols-2 gap-8">
@@ -499,7 +568,7 @@ const ShapePointsGenerator = () => {
                 </label>
                 <input
                   type="range"
-                  min="0.02"
+                  min="0.00001"
                   max="0.15"
                   step="0.01"
                   value={borderThickness}
