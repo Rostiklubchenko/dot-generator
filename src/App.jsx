@@ -312,14 +312,10 @@ const ShapePointsGenerator = () => {
   
   return (
     <div className="w-full max-w-6xl mx-auto p-6 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl shadow-lg">
-      <h1 className="text-3xl font-bold text-center mb-2 text-indigo-900">
-        Генератор точок для нейромережі
-      </h1>
-      <p className="text-center text-gray-600 mb-6">Лабораторна робота №8 • Всі варіанти (1-25)</p>
       
       {/* Вибір фігури */}
       <div className="bg-white p-4 rounded-lg shadow-md mb-6">
-        <h2 className="text-lg font-semibold mb-3 text-gray-800">Оберіть фігуру (варіант)</h2>
+        <h2 className="text-lg font-semibold mb-3 text-gray-800">Оберіть фігуру</h2>
         <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-8 gap-2">
           {shapes.map(shape => (
             <button
@@ -399,8 +395,6 @@ const ShapePointsGenerator = () => {
                   className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
                 />
                 <div className="flex justify-between text-xs text-gray-500 mt-1">
-                  <span>100</span>
-                  <span>2000</span>
                 </div>
               </div>
               
@@ -418,8 +412,6 @@ const ShapePointsGenerator = () => {
                   className="w-full h-2 bg-yellow-300 rounded-lg appearance-none cursor-pointer"
                 />
                 <div className="flex justify-between text-xs text-gray-500 mt-1">
-                  <span>30%</span>
-                  <span>90%</span>
                 </div>
               </div>
               
@@ -437,8 +429,6 @@ const ShapePointsGenerator = () => {
                   className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
                 />
                 <div className="flex justify-between text-xs text-gray-500 mt-1">
-                  <span>Тонко</span>
-                  <span>Товсто</span>
                 </div>
               </div>
               
@@ -456,8 +446,6 @@ const ShapePointsGenerator = () => {
                   className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
                 />
                 <div className="flex justify-between text-xs text-gray-500 mt-1">
-                  <span>Малий</span>
-                  <span>Великий</span>
                 </div>
               </div>
               
@@ -475,8 +463,6 @@ const ShapePointsGenerator = () => {
                   className="w-full h-2 bg-blue-300 rounded-lg appearance-none cursor-pointer"
                 />
                 <div className="flex justify-between text-xs text-gray-500 mt-1">
-                  <span>Щільно</span>
-                  <span>Розріджено</span>
                 </div>
               </div>
               
@@ -494,11 +480,9 @@ const ShapePointsGenerator = () => {
                   className="w-full h-2 bg-green-300 rounded-lg appearance-none cursor-pointer"
                 />
                 <div className="flex justify-between text-xs text-gray-500 mt-1">
-                  <span>Дуже чітко</span>
-                  <span>М'яко</span>
                 </div>
                 <p className="text-xs text-gray-500 mt-1">
-                  ⚠️ Менше значення = чіткіші межі, але довше генерація
+                  Менше значення = чіткіші межі, але довше генерація
                 </p>
               </div>
               
